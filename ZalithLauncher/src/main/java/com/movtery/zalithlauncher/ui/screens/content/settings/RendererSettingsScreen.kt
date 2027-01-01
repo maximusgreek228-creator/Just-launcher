@@ -1,6 +1,7 @@
 /*
  * Zalith Launcher 2
  * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
+ * Modified for JustLauncher (unofficial version), 2027
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -109,6 +111,30 @@ fun RendererSettingsScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) {
+            // JustLauncher: кнопка "Макс. FPS"
+            AnimatedItem { ctx ->
+                var applied by remember { mutableStateOf(false) }
+
+                Button(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx),
+                    onClick = {
+                        Renderers.getRenderers()
+                            .find { it.getRendererName().contains("MobileGlues", ignoreCase = true) }
+                            ?.let { RendererSettings.renderer.save(it.getUniqueIdentifier()) }
+                        RendererSettings.resolutionRule.save(ResolutionRule.PERCENTAGE)
+                        RendererSettings.resolutionRatio.save(70)
+                        RendererSettings.sustainedPerformance.save(false)
+                        RendererSettings.requestMaxRefreshRate.save(true)
+                        RendererSettings.vsyncInZink.save(false)
+                        applied = true
+                    }
+                ) {
+                    Text(text = if (applied) "Макс. FPS включён ✓" else "Макс. FPS")
+                }
+            }
+
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
